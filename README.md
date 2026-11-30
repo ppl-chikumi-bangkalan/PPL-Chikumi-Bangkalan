@@ -116,9 +116,9 @@ Pengujian otomatis ada di folder `tests/`. Laporan pengujian tiap fitur ada di `
 | Najwa Faizah | 24-195 | Product Owner + System Analyst |
 | Muhammad Ammar Abdulhakim | 24-109 | Scrum Master + Dokumentasi & Branding |
 | Laila Maghfiroh | 24-006 | UI/UX Designer + Frontend Developer |
-| Mohammad Al Farabi Sidqi | 24-046 | Backend Developer + QA |
-| Farhan Alfian Anshori | 24-088 | Backend Developer |
-| Dewi Hajar Sintiasari | 24-041 | Frontend Developer + QA |
+| Mohammad Al Farabi Sidqi | 24-046 | Backend Developer |
+| Farhan Alfian Anshori | 24-088 | QA |
+| Dewi Hajar Sintiasari | 24-041 | Frontend Developer |
 
 ## Manajemen Proyek
 
