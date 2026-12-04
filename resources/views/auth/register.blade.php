@@ -177,10 +177,10 @@
 
                                 <input type="password" id="password" name="password"
                                     placeholder="Masukkan password" autocomplete="new-password" required
-                                    class="w-full rounded-xl border border-[#EDE3DC] bg-white py-3.5 pl-12 pr-4 text-sm outline-none transition placeholder:text-[#A49A92] focus:border-[#FF8000]">
+                                    class="w-full rounded-xl border border-[#EDE3DC] bg-white py-3.5 pl-12 pr-12 text-sm outline-none transition placeholder:text-[#A49A92] focus:border-[#FF8000]">
+                                @include('components.toggle-password', ['target' => 'password'])
                             </div>
                         </div>
-
                         <!-- KONFIRMASI PASSWORD -->
                         <div>
                             <label for="password_confirmation" class="mb-2 block text-sm font-medium text-[#302C29]">
@@ -197,7 +197,8 @@
 
                                 <input type="password" id="password_confirmation" name="password_confirmation"
                                     placeholder="Ulangi password" autocomplete="new-password" required
-                                    class="w-full rounded-xl border border-[#EDE3DC] bg-white py-3.5 pl-12 pr-4 text-sm outline-none transition placeholder:text-[#A49A92] focus:border-[#FF8000]">
+                                    class="w-full rounded-xl border border-[#EDE3DC] bg-white py-3.5 pl-12 pr-12 text-sm outline-none transition placeholder:text-[#A49A92] focus:border-[#FF8000]">
+                                @include('components.toggle-password', ['target' => 'password_confirmation'])
                             </div>
 
                             <p id="password-error" class="mt-2 hidden text-xs text-red-500">

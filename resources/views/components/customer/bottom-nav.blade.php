@@ -7,12 +7,12 @@
     <div class="mx-auto grid h-[82px] max-w-md grid-cols-3 px-4 sm:max-w-xl md:max-w-3xl">
 
         <!-- Beranda -->
-        <a href="{{ route('customer.dashboard') }}"
+        <a href="{{ auth()->check() ? route('customer.dashboard') : route('home') }}"
             class="flex flex-col items-center justify-center gap-1 text-xs
-            {{ $currentRoute === 'customer.dashboard' ? 'font-semibold text-[#FF8000]' : 'text-[#A39B93]' }}">
+            {{ in_array($currentRoute, ['customer.dashboard', 'home'], true) ? 'font-semibold text-[#FF8000]' : 'text-[#A39B93]' }}">
 
             <span class="grid h-[30px] w-[54px] place-items-center rounded-full
-                {{ $currentRoute === 'customer.dashboard' ? 'bg-[#FFF3E6]' : '' }}">
+                {{ in_array($currentRoute, ['customer.dashboard', 'home'], true) ? 'bg-[#FFF3E6]' : '' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6"
                     stroke="currentColor" class="h-[22px] w-[22px]">
                     <rect x="3.75" y="3.75" width="6.5" height="6.5" rx="1.5" />

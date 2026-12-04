@@ -63,11 +63,11 @@
                     <h2 class="text-2xl font-bold text-neutral-800 sm:text-3xl">
                         Masuk ke Akun
                     </h2>
-
+{{-- 
                     <p class="mt-2 text-xs leading-relaxed text-neutral-500">
                         Gunakan email atau nomor WhatsApp dan password.
                         Sistem akan mengarahkanmu sesuai hak akses akun.
-                    </p>
+                    </p> --}}
                 </div>
 
                 @if ($errors->any())
@@ -117,7 +117,8 @@
 
                             <input type="password" id="password" name="password" placeholder="Masukkan password"
                                 autocomplete="current-password" required
-                                class="w-full rounded-xl border border-neutral-300 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#FF8000]">
+                                class="w-full rounded-xl border border-neutral-300 bg-white py-3 pl-11 pr-12 text-sm outline-none transition focus:border-[#FF8000]">
+                            @include('components.toggle-password', ['target' => 'password'])
                         </div>
                     </div>
 
@@ -157,6 +158,11 @@
                 <a href="/register"
                     class="block w-full rounded-xl border border-neutral-200 bg-white px-5 py-3 text-center text-sm font-semibold text-neutral-700">
                     Daftar Sebagai Pelanggan
+                </a>
+
+                <a href="{{ route('home') }}"
+                    class="mt-3 block text-center text-sm font-medium text-[#FF8000] transition hover:text-[#E87500]">
+                    &larr; Lihat menu dulu tanpa login
                 </a>
 
             </div>

@@ -36,6 +36,7 @@ class RegisterController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect('/');
+        // Kalau tadi daftar dari tombol beli, kembalikan ke produk yang dipilih.
+        return redirect()->intended('/');
     }
 }

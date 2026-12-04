@@ -29,10 +29,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-// LANDING SETELAH LOGIN / REGISTER (dipisah per hak akses role)
-Route::get('/', function () {
+// LANDING PAGE PUBLIK: tamu bisa melihat katalog dulu sebelum login.
+// Yang sudah login diarahkan ke dashboard sesuai role-nya.
+Route::get('/', function (Request $request) {
     if (! Auth::check()) {
-        return redirect()->route('login');
+        // Tamu melihat landing page HTML (public/landing.html)
+        return response()->file(public_path('landing.html'));
     }
 
     return match (Auth::user()->role) {
@@ -54,8 +56,23 @@ Route::middleware('guest')->group(function () {
         return view('auth.register');
     })->name('register');
 
-    Route::post('/register', RegisterController::class)->name('register.store');
+        Route::post('/register', RegisterController::class)->name('register.store');
 });
+
+// DETAIL PRODUK PUBLIK (tamu boleh lihat; tombol beli akan meminta login)
+Route::get('/produk', function (Request $request) {
+    if (Auth::check() && Auth::user()->role === 'customer') {
+        return redirect()->route('customer.produk', $request->only(['produk', 'ukuran']));
+    }
+
+    $produk = Product::with(['sizes', 'variants'])
+        ->where('is_active', true)
+        ->when($request->integer('produk'), fn ($query, $id) => $query->whereKey($id))
+        ->orderBy('id')
+        ->first();
+
+    return view('customer.produk', ['produk' => $produk, 'modeTamu' => true]);
+})->name('produk.lihat');
 
 // KELUAR
 Route::post('/logout', LogoutController::class)->middleware('auth')->name('logout');

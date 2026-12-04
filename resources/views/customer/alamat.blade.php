@@ -354,7 +354,12 @@
         });
 
         document.getElementById('hapusAlamat').addEventListener('click', async () => {
-            if (!alamatId || !confirm('Hapus alamat ini?')) return;
+            if (!alamatId) return;
+            const yakin = await konfirmasi({
+                judul: 'Hapus alamat ini?',
+                pesan: 'Alamat pengiriman akan dihapus permanen.',
+            });
+            if (!yakin) return;
             try {
                 await api(`/alamat/${alamatId}`, { method: 'DELETE' });
                 location.href = PAGE_BASE + '/dashboard';
@@ -379,6 +384,7 @@
             }
         })();
     </script>
+    @include('components.modal-konfirmasi')
 </body>
 
 </html>

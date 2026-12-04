@@ -11,11 +11,23 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    // Landing page untuk tamu (belum login): katalog sama, tanpa data pribadi.
+    public function landing(Request $request)
+    {
+        return $this->render(null, true);
+    }
+
     public function page(Request $request)
     {
         $customer = $request->user()?->role === 'customer'
             ? $request->user()
             : User::where('role', 'customer')->orderBy('id')->first();
+
+        return $this->render($customer, false);
+    }
+
+    protected function render(?User $customer, bool $modeTamu)
+    {
 
         $products = Product::with(['sizes', 'variants'])
             ->where('is_active', true)
@@ -72,6 +84,7 @@ class DashboardController extends Controller
         }
 
         return view('customer.dashboard', [
+            'modeTamu' => $modeTamu,
             'namaUser' => $customer?->name ?? 'Pelanggan',
             'jumlahKeranjang' => $customer
                 ? (int) Cart::where('customer_id', $customer->id)->sum('quantity')

@@ -1,7 +1,10 @@
 @php
+    $modeTamu ??= false; // true = dibuka dari landing page publik (belum login)
     $apiBase = auth()->check() ? '/customer/api' : '/frontend/customer/api';
     $pageBase = auth()->check() ? '/customer' : '/frontend/customer';
     $devCustomerId = auth()->check() ? null : 3;
+    $kembaliUrl = $modeTamu ? route('home') : $pageBase . '/dashboard';
+    $keranjangUrl = $modeTamu ? route('login') : $pageBase . '/keranjang';
     $rupiah = fn ($angka) => 'Rp ' . number_format((float) $angka, 0, ',', '.');
 
     $sizes = $produk?->sizes ?? collect();
@@ -45,7 +48,7 @@
 
             <!-- APP BAR -->
             <header class="flex items-center gap-3 py-1.5">
-                <a href="{{ $pageBase }}/dashboard" aria-label="Kembali"
+                <a href="{{ $kembaliUrl }}" aria-label="Kembali"
                     class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#EDE6DF] bg-white">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                         stroke="currentColor" class="h-5 w-5">
@@ -55,7 +58,7 @@
 
                 <h1 class="flex-1 text-lg font-bold">Atur {{ $produk?->name ?? 'Chikumi' }}</h1>
 
-                <a href="{{ $pageBase }}/keranjang" aria-label="Keranjang"
+                <a href="{{ $keranjangUrl }}" aria-label="Keranjang"
                     class="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#EDE6DF] bg-white">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.6"
                         stroke="currentColor" class="h-5 w-5">
@@ -204,9 +207,11 @@
 
     @if ($produk)
         <script>
+            const MODE_TAMU = @json($modeTamu);
+            // Setelah login, pelanggan dikembalikan ke halaman produk ini
+            const LOGIN_URL = @json(route('customer.produk', ['produk' => $produk->id]));
             const API_BASE = @json($apiBase);
-            const DEV_CUSTOMER = @json($devCustomerId);
-            const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
+            const DEV_CUSTOMER = @json($devCustomerId);            const CSRF = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
             const form = document.getElementById('formProduk');
             const priceEl = document.getElementById('hargaSatuan');
@@ -239,6 +244,19 @@
 
             form.addEventListener('submit', async event => {
                 event.preventDefault();
+
+                // Tamu: belum boleh beli, minta login dulu
+                if (MODE_TAMU) {
+                    const mauMasuk = await konfirmasi({
+                        judul: 'Masuk dulu, yuk',
+                        pesan: 'Untuk membeli, kamu perlu masuk ke akun Chikumi. Belum punya akun? Daftar di halaman masuk.',
+                        teksYa: 'Masuk',
+                        teksBatal: 'Nanti Dulu',
+                        bahaya: false,
+                    });
+                    if (mauMasuk) location.href = LOGIN_URL;
+                    return;
+                }
 
                 const ukuran = sizeTerpilih();
                 if (!ukuran) {
@@ -290,6 +308,8 @@
             perbaruiHarga();
         </script>
     @endif
+
+    @include('components.modal-konfirmasi')
 </body>
 
 </html>

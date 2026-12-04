@@ -1,4 +1,5 @@
 @php
+    $modeTamu ??= false; // true = landing page publik (belum login)
     $namaUser ??= 'Pelanggan';
     $jumlahKeranjang ??= 0;
     $alamat ??= null;
@@ -11,7 +12,10 @@
     ];
 
     $rupiah = fn ($angka) => 'Rp ' . number_format((float) $angka, 0, ',', '.');
-    $produkRoute = auth()->check() ? 'customer.produk' : 'frontend.customer.produk';
+    $produkRoute = $modeTamu
+        ? 'produk.lihat'
+        : (auth()->check() ? 'customer.produk' : 'frontend.customer.produk');
+    $berandaUrl = $modeTamu ? route('home') : route('customer.dashboard');
 @endphp
 
 <!DOCTYPE html>
@@ -43,7 +47,7 @@
 
             <!-- MENU DESKTOP (di HP diganti menu bawah) -->
             <nav class="hidden items-center gap-2 lg:flex">
-                <a href="{{ route('customer.dashboard') }}"
+                <a href="{{ $berandaUrl }}"
                     class="rounded-full bg-[#FFF3E6] px-5 py-2.5 text-sm font-semibold text-[#FF8000]">Beranda</a>
                 <a href="{{ Route::has('customer.pesanan') ? route('customer.pesanan') : '#' }}"
                     class="rounded-full px-5 py-2.5 text-sm text-[#6B645D] transition hover:text-[#FF8000]">Pesanan</a>
@@ -74,6 +78,15 @@
                     @endif
                 </a>
 
+                @if ($modeTamu)
+                <!-- TAMU: TOMBOL MASUK / DAFTAR -->
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('login') }}"
+                        class="rounded-xl border border-[#FF8000] px-4 py-2 text-sm font-semibold text-[#FF8000] transition hover:bg-[#FFF3E6]">Masuk</a>
+                    <a href="{{ route('register') }}"
+                        class="hidden rounded-xl bg-[#FF8000] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#D96C00] sm:inline-block">Daftar</a>
+                </div>
+                @else
                 <!-- PROFIL + MENU KELUAR -->
                 <div class="relative">
                     <button type="button" id="btnProfil" aria-label="Akun" aria-expanded="false"
@@ -97,6 +110,7 @@
                         </form>
                     </div>
                 </div>
+                @endif
             </div>
         </header>
 
@@ -107,8 +121,13 @@
 
                 <!-- SAPAAN -->
                 <section class="order-1">
-                    <h2 class="text-[22px] font-bold">Halo, {{ $namaUser }}</h2>
-                    <p class="text-sm text-[#6B645D]">Mau Chikumi apa hari ini?</p>
+                    @if ($modeTamu)
+                        <h2 class="text-[22px] font-bold">Selamat datang di Chikumi</h2>
+                        <p class="text-sm text-[#6B645D]">Lihat menu dulu, login saat mau beli.</p>
+                    @else
+                        <h2 class="text-[22px] font-bold">Halo, {{ $namaUser }}</h2>
+                        <p class="text-sm text-[#6B645D]">Mau Chikumi apa hari ini?</p>
+                    @endif
                 </section>
 
                 <!-- BANNER -->
@@ -253,12 +272,12 @@
                             <p class="truncate text-xs text-[#6B645D]">{{ $alamat['detail'] }}</p>
                         @else
                             <p class="text-sm font-semibold">Belum ada alamat</p>
-                            <p class="text-xs text-[#6B645D]">Tambahkan alamat pengiriman saat checkout.</p>
+                            <p class="text-xs text-[#6B645D]">{{ $modeTamu ? 'Masuk untuk menyimpan alamat pengiriman.' : 'Tambahkan alamat pengiriman saat checkout.' }}</p>
                         @endif
                     </div>
 
-                    <a href="{{ Route::has('customer.alamat') ? route('customer.alamat') : '#' }}"
-                        class="text-sm font-semibold text-[#FF8000]">{{ $alamat ? 'Ganti' : 'Tambah' }}</a>
+                    <a href="{{ $modeTamu ? route('login') : (Route::has('customer.alamat') ? route('customer.alamat') : '#') }}"
+                        class="text-sm font-semibold text-[#FF8000]">{{ $modeTamu ? 'Masuk' : ($alamat ? 'Ganti' : 'Tambah') }}</a>
                 </section>
 
                 <!-- PILIHAN RASA HARI INI -->
@@ -343,6 +362,8 @@
             btnProfil.setAttribute('aria-expanded', buka);
         }
 
+        // Mode tamu tidak punya tombol profil
+        if (btnProfil && menuProfil) {
         btnProfil.addEventListener('click', e => {
             e.stopPropagation();
             aturMenuProfil(menuProfil.classList.contains('hidden'));
@@ -356,6 +377,7 @@
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') aturMenuProfil(false);
         });
+        }
     </script>
 </body>
 

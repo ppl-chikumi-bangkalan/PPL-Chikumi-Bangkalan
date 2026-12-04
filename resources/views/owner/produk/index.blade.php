@@ -654,7 +654,11 @@
         }
 
         async function removeProduct(id) {
-            if (!confirm('Hapus produk ini beserta semua ukuran & variannya?')) return;
+            const yakin = await konfirmasi({
+                judul: 'Hapus produk?',
+                pesan: 'Produk ini beserta semua ukuran & variannya akan dihapus.',
+            });
+            if (!yakin) return;
             try {
                 await api('DELETE', `/owner/api/produk/${id}`);
                 window.location.reload();
@@ -662,7 +666,11 @@
         }
 
         async function removeVariant(id) {
-            if (!confirm('Hapus varian ini?')) return;
+            const yakin = await konfirmasi({
+                judul: 'Hapus varian?',
+                pesan: 'Varian ini akan dihapus dari produk.',
+            });
+            if (!yakin) return;
             try {
                 await api('DELETE', `/owner/api/varian/${id}`);
                 window.location.reload();
@@ -684,6 +692,7 @@
         });
     </script>
 
+    @include('components.modal-konfirmasi')
 </body>
 
 </html>

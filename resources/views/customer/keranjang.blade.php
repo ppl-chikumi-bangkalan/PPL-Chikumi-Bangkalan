@@ -222,6 +222,10 @@
         async function aksiItem(item, tombol) {
             if (!item) return;
             const aksi = tombol.dataset.aksi;
+            if (aksi === 'hapus' && !(await konfirmasi({
+                judul: 'Hapus item ini?',
+                pesan: 'Item akan dihapus dari keranjang.',
+            }))) return;
             tombol.disabled = true;
 
             try {
@@ -241,7 +245,12 @@
         }
 
         hapusSemua.addEventListener('click', async () => {
-            if (!confirm('Hapus semua item dari keranjang?')) return;
+            const yakin = await konfirmasi({
+                judul: 'Kosongkan keranjang?',
+                pesan: 'Semua item di keranjang akan dihapus.',
+                teksYa: 'Hapus Semua',
+            });
+            if (!yakin) return;
 
             hapusSemua.disabled = true;
             try {
@@ -259,6 +268,7 @@
 
         muat();
     </script>
+    @include('components.modal-konfirmasi')
 </body>
 
 </html>
